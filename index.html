@@ -311,6 +311,10 @@
       <div><span>Deberías tener</span><b id="chTotal" style="font-size:24px">$0</b><small id="chSub"></small></div>
     </div>
     <div class="list glass" id="chList"></div>
+    <label>Tengo (Bancolombia + Nequi + efectivo, sin el ahorro)</label>
+    <div class="amountbox glass small"><span class="cur">$</span><input id="chHave" type="text" inputmode="numeric" placeholder="0"></div>
+    <p class="hint" id="chDiff" style="display:none"></p>
+    <button class="btn glass" id="chFix" style="display:none">Cuadrar</button>
     <p class="hint">Suma lo que queda del presupuesto en esta quincena (hoy + los días que faltan) y lo gastado con tarjeta que aún no pagas (esa plata sigue en tu cuenta), y resta lo que prestaste del presupuesto. Compara con lo que tienes en Bancolombia + Nequi + efectivo (sin el ahorro).</p>
     <label id="cTomorrowLabel">Presupuesto de mañana</label>
     <div class="amountbox glass small"><span class="cur">$</span><input id="cBudgetTomorrow" type="text" inputmode="numeric" placeholder="0"></div>
@@ -768,7 +772,7 @@
     $('#cTodayAuto').textContent = isManual(t) ? '(fijado a mano)' : '(automático)';
     setMoney($('#cBudgetToday'), budgetOf(t));
     $('#cAhorro').textContent = fmt(ahorroOn(t));
-    refreshCuadre(true); refreshIncomes(); renderCash();
+    $('#chHave').value = ''; refreshCuadre(true); refreshIncomes(); renderCash(); refreshDiff();
     cmodal.classList.add('open');
   }
   function refreshCuadre(fillTomorrow){
@@ -842,6 +846,32 @@
     const loans = debtsPresu(), loanSum = loans.reduce((s,d)=>s+d.amount,0);
     return { leftToday, fut, nFut, cards, cardSum, loans, loanSum, total: leftToday + fut + cardSum - loanSum, qb };
   }
+  fmtInput($('#chHave'));
+  function refreshDiff(){
+    const have = Number(digits($('#chHave').value)) || 0, c = cashCheck(), el = $('#chDiff'), b = $('#chFix');
+    if(!$('#chHave').value){ el.style.display='none'; b.style.display='none'; return; }
+    const diff = have - c.total; el.style.display=''; b.style.display='';
+    if(diff === 0){ el.textContent = '✓ Cuadra exacto.'; el.style.color = 'var(--ok)'; b.style.display='none'; }
+    else if(diff < 0){ el.textContent = `Te faltan ${fmt(-diff)}. Cuadrar crea un gasto de hoy por ese valor con motivo "ajuste de cuadre" (en Efectivo). Si recuerdas qué fue, mejor anótalo como gasto normal.`; el.style.color = 'var(--danger)'; b.textContent = `Cuadrar · gasto de ${fmt(-diff)}`; }
+    else { el.textContent = `Te sobran ${fmt(diff)}. Cuadrar los suma al presupuesto de hoy como ingreso "ajuste de cuadre".`; el.style.color = 'var(--ok)'; b.textContent = `Cuadrar · sumar ${fmt(diff)}`; }
+  }
+  $('#chHave').addEventListener('input', refreshDiff);
+  $('#chFix').addEventListener('click', ()=>{
+    const have = Number(digits($('#chHave').value)) || 0, c = cashCheck(), diff = have - c.total, t = today();
+    if(!diff) return;
+    if(diff < 0){
+      const m = methods.find(x=>x.id==='efectivo') || methods.find(x=>!x.credit) || methods[0];
+      entries.unshift({ id: Date.now()+''+Math.random().toString(36).slice(2,6), ts: Date.now(), amount: -diff, method: m.id, methodName: m.name, note: 'ajuste de cuadre' });
+      save(); clearMemo();
+      toast('Gasto de ' + fmt(-diff) + ' · ajuste de cuadre');
+    } else {
+      clearMemo(); budgets[t] = budgetOf(t) + diff;
+      incomes.push({id:'i'+Date.now(), ts:Date.now(), day:t, amount:diff, note:'ajuste de cuadre'});
+      saveBudgets(); saveIncomes(); clearMemo();
+      toast('Presupuesto de hoy +' + fmt(diff) + ' · ajuste de cuadre');
+    }
+    render(); setMoney($('#cBudgetToday'), budgetOf(t)); $('#cTodayAuto').textContent = isManual(t) ? '(fijado a mano)' : '(automático)'; refreshCuadre(true); refreshIncomes(); refreshDiff();
+  });
   function renderCash(){
     const c = cashCheck(), t = today();
     $('#chTotal').textContent = fmt(c.total); $('#chTotal').style.color = c.total < 0 ? 'var(--danger)' : '';

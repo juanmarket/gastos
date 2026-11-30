@@ -32,7 +32,7 @@ El botón **Cuadre** cierra el día: muestra gastado, saldo y lo que salió del 
 
 Dentro del cuadre, **➕ Añadir al presupuesto diario** sirve cuando entra plata extra (una devolución, una venta, un regalo): pones cuánto y de dónde, y se suma al presupuesto de hoy sin tener que calcularlo a mano. No cuenta como gasto ni toca el ahorro; si sobra, pasa a mañana como siempre. En la home el presupuesto muestra "(+ $50.000 que entró)".
 
-También en el cuadre está **¿Cuadra la plata?**: lo que deberías tener en tu poder del presupuesto normal = saldo de hoy + la base de los días que faltan de la quincena + lo gastado con tarjeta que aún no has pagado (sigue en tu cuenta) − lo que prestaste del presupuesto. Compáralo con lo que tienes en Bancolombia + Nequi + efectivo, sin el ahorro.
+También en el cuadre está **¿Cuadra la plata?**: lo que deberías tener en tu poder del presupuesto normal = saldo de hoy + la base de los días que faltan de la quincena + lo gastado con tarjeta que aún no has pagado (sigue en tu cuenta) − lo que prestaste del presupuesto. Compáralo con lo que tienes en Bancolombia + Nequi + efectivo, sin el ahorro. Escribe ese valor en **Tengo** y la app te dice la diferencia; con **Cuadrar**, si falta plata crea un gasto de hoy "ajuste de cuadre" (en Efectivo) por la diferencia, y si sobra la suma al presupuesto de hoy como ingreso "ajuste de cuadre".
 
 En "Últimos 7 días" cada día muestra gastado, presupuesto y saldo (verde si sobró, rojo si faltó). Con "ver la quincena completa" la lista se despliega ahí mismo desde el día de pago.
 
