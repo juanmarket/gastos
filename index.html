@@ -533,7 +533,7 @@
     </div>
     <label class="lbl">La quincena empezó (o empieza) el</label>
     <div class="amountbox glass small"><input id="payStart" type="date"></div>
-    <p class="hint">Puedes poner una fecha futura: la quincena actual se alarga hasta el día anterior y la nueva arranca ese día.</p>
+    <p class="hint">Puedes poner una fecha futura: la quincena actual se alarga hasta el día anterior y la nueva arranca ese día. Los días entre el día de pago y esa fecha no traen base nueva (solo lo que arrastras). El campo siempre muestra cuándo empezó la actual.</p>
     <p class="hint" id="payPreview"></p>
     <button class="btn glass primary" id="savePay">Guardar quincena</button>
     <h2 style="margin-top:26px">Métodos de pago</h2>
@@ -623,7 +623,9 @@
   let qConfirmed = load(LS_Q, []);
   const saveBudgets = () => { try{ localStorage.setItem(LS_B, JSON.stringify(budgets)); localStorage.setItem(LS_BASE, JSON.stringify(base)); localStorage.setItem(LS_Q, JSON.stringify(qConfirmed)); }catch(_){} };
   const isWeekend = k => { const d = keyDate(k).getUTCDay(); return d === 0 || d === 6; };
-  const baseOf = k => isWeekend(k) ? base.we : base.wd;
+  // día "puente": ya pasó el día de pago nominal pero la quincena nueva arranca después → ese día no trae base nueva (solo lo que arrastras)
+  const bridgeOf = k => { const l = qList(k).filter(n => n <= k); const n = l[l.length-1]; const st = n && payCfg.starts[n]; return (st && k < st) ? st : null; };
+  const baseOf = k => bridgeOf(k) ? 0 : (isWeekend(k) ? base.we : base.wd);
   const isAhorro = e => !!e.ahorro;
   const spentOn = k => entries.filter(e => !isAhorro(e) && dayKey(e.ts) === k).reduce((s,e)=>s+e.amount, 0);
   const ahorroOn = k => entries.filter(e => isAhorro(e) && dayKey(e.ts) === k).reduce((s,e)=>s+e.amount, 0);
@@ -1018,7 +1020,8 @@
       bb.classList.remove('nobudget'); bb.classList.toggle('over', left < 0);
       const b0 = baseOf(t), dlt = bud - b0;
       const inc = (typeof incomes!=='undefined' ? incomes : []).filter(i => i.day===t).reduce((s,i)=>s+i.amount,0);
-      $('#budgetOf').textContent = 'de ' + fmt(bud) + (inc ? ` (+ ${fmt(inc)} que entró)` : isManual(t) ? ' (fijado)' : dlt ? ` (base ${fmt(b0)} ${dlt>0?'+ sobró':'− faltó'} ${fmt(Math.abs(dlt))})` : '');
+      const br = bridgeOf(t);
+      $('#budgetOf').textContent = 'de ' + fmt(bud) + (inc ? ` (+ ${fmt(inc)} que entró)` : isManual(t) ? ' (fijado)' : br ? ` (sin base hoy · solo lo que arrastras; la quincena nueva empieza el ${dayLabel(br,{day:'numeric', month:'short'})})` : dlt ? ` (base ${fmt(b0)} ${dlt>0?'+ sobró':'− faltó'} ${fmt(Math.abs(dlt))})` : '');
       $('#budgetLeft').textContent = left >= 0 ? 'Quedan ' + fmt(left) : 'Te pasaste ' + fmt(-left);
       $('#budgetBar').style.width = pct + '%';
     }
