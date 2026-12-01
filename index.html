@@ -531,8 +531,9 @@
       <div><label>Primer pago (día)</label><div class="amountbox glass small"><input id="payD1" type="text" inputmode="numeric" maxlength="2"></div></div>
       <div><label>Segundo pago (día)</label><div class="amountbox glass small"><input id="payD2" type="text" inputmode="numeric" maxlength="2"></div></div>
     </div>
-    <label class="lbl">La quincena actual empezó el</label>
+    <label class="lbl">La quincena empezó (o empieza) el</label>
     <div class="amountbox glass small"><input id="payStart" type="date"></div>
+    <p class="hint">Puedes poner una fecha futura: la quincena actual se alarga hasta el día anterior y la nueva arranca ese día.</p>
     <p class="hint" id="payPreview"></p>
     <button class="btn glass primary" id="savePay">Guardar quincena</button>
     <h2 style="margin-top:26px">Métodos de pago</h2>
@@ -1309,11 +1310,11 @@
     if(/^\d{4}-\d{2}-\d{2}$/.test(st)){
       const nq = qOf(st); // la quincena nominal a la que pertenece esa fecha
       const prev = qPrev(nq), nxt = qNext(nq);
-      if(st > today()){ toast('La fecha no puede ser futura'); return; }
-      if(st > qStart(nxt) || st <= qStart(prev)){ toast('Esa fecha no cae en la quincena actual'); return; }
+      if(nq !== q && nq !== qNext(q)){ toast('Solo puedes mover el inicio de la quincena actual o de la siguiente'); return; }
+      if(st > qStart(nxt) || st <= qStart(prev)){ toast('Esa fecha no cae en esa quincena'); return; }
       if(st === nq) delete payCfg.starts[nq]; else payCfg.starts[nq] = st;
     }
-    savePay(); clearMemo(); render(); fillPay(); toast('Quincena: ' + qLabel(qOf(today())));
+    savePay(); clearMemo(); render(); fillPay(); const qq = qOf(today()); toast('Quincena: ' + qLabel(qq) + ' · la siguiente empieza el ' + dayLabel(qStart(qNext(qq)), {day:'numeric', month:'short'}));
   });
   $('#openSettings').addEventListener('click', ()=>{ renderEditor(); $('#geoToggle').checked = geoOn; setMoney($('#baseWd'), base.wd); setMoney($('#baseWe'), base.we); fillPay(); modal.classList.add('open'); });
   $('#geoToggle').addEventListener('change', ev=>{ geoOn = ev.target.checked; try{ localStorage.setItem(LS_GEO, geoOn?'1':'0'); }catch(_){} if(geoOn && navigator.geolocation) navigator.geolocation.getCurrentPosition(()=>{}, ()=>{}, {timeout:8000}); });

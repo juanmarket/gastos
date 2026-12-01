@@ -99,3 +99,5 @@ Las tarjetas de Apple Wallet no abren nada: la pantalla de pago (Face ID + acerc
 ## Copia de seguridad
 
 Los datos viven solo en este dispositivo. En ⚙︎ hay **Exportar copia (JSON)** e **Importar copia**. Hazlo cada tanto.
+
+En Ajustes, la fecha de inicio de la quincena puede ser futura: la quincena actual se alarga hasta el día anterior y la nueva arranca ese día.
