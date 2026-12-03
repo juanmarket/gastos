@@ -38,7 +38,7 @@ En "Últimos 7 días" cada día muestra gastado, presupuesto y saldo (verde si s
 
 ## Del ahorro
 
-El botón **Del ahorro** junto a la nota marca el próximo gasto como sacado del ahorro: no descuenta del presupuesto del día y queda en la lista **Por reponer al ahorro** hasta que lo marques con el check (o en el detalle, "Ya lo repuse"). También puedes cambiar un gasto a "del ahorro" después, desde su detalle.
+El botón **Del ahorro** junto a la nota marca el próximo gasto como sacado del ahorro: no descuenta del presupuesto del día y queda en la lista **Por reponer del ahorro** hasta que lo marques con el check (o en el detalle, "Ya lo repuse"). También puedes cambiar un gasto a "del ahorro" después, desde su detalle.
 
 ## Quincena
 
@@ -101,3 +101,7 @@ Las tarjetas de Apple Wallet no abren nada: la pantalla de pago (Face ID + acerc
 Los datos viven solo en este dispositivo. En ⚙︎ hay **Exportar copia (JSON)** e **Importar copia**. Hazlo cada tanto.
 
 En Ajustes, la fecha de inicio de la quincena puede ser futura: la quincena actual se alarga hasta el día anterior y la nueva arranca ese día; los días entre el día de pago y esa fecha no traen base nueva, solo lo que arrastras.
+
+## Gastos "del ahorro"
+
+Un gasto marcado **Del ahorro** lo pagas con la cuenta normal y no cuenta en el presupuesto del día; queda en **Por reponer del ahorro** hasta que te repongas esa plata sacándola del ahorro. Al marcarlo repuesto (en la lista o en el detalle) se abre la ventana de ahorro ya llena para elegir de qué cuenta sale. Mientras no lo repongas, "¿Cuadra la plata?" lo resta, salvo que esté en una tarjeta de crédito que aún no has pagado.

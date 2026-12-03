@@ -253,7 +253,7 @@
 </div>
 <div class="noterow">
   <input class="note glass" id="note" type="text" placeholder="¿En qué? almuerzo, uber, mercado…" autocomplete="off">
-  <button class="chip glass" id="ahorroChip" title="Este gasto sale del ahorro y hay que reponerlo">Del ahorro</button>
+  <button class="chip glass" id="ahorroChip" title="Lo pagas con la cuenta normal y luego te lo repones sacándolo del ahorro">Del ahorro</button>
 </div>
 
 <div class="grid" id="methods"></div>
@@ -261,7 +261,7 @@
 <div class="section"><h2>Hoy</h2><span id="todayCount"></span></div>
 <div class="list glass" id="todayList"></div>
 
-<div class="section" id="repSection" style="display:none"><h2>Por reponer al ahorro</h2><span id="repTotal"></span></div>
+<div class="section" id="repSection" style="display:none"><h2>Por reponer del ahorro</h2><span id="repTotal"></span></div>
 <div class="list glass" id="repList" style="display:none"></div>
 
 <div class="section" id="savSection"><h2>Ahorro</h2><span><a href="#" id="savAdd" class="link">+ agregar</a> · <a href="#" id="savRemove" class="link">− quitar</a></span></div>
@@ -315,7 +315,7 @@
     <div class="amountbox glass small"><span class="cur">$</span><input id="chHave" type="text" inputmode="numeric" placeholder="0"></div>
     <p class="hint" id="chDiff" style="display:none"></p>
     <button class="btn glass" id="chFix" style="display:none">Cuadrar</button>
-    <p class="hint">Suma lo que queda del presupuesto en esta quincena (hoy + los días que faltan) y lo gastado con tarjeta que aún no pagas (esa plata sigue en tu cuenta), y resta lo que prestaste del presupuesto. Compara con lo que tienes en Bancolombia + Nequi + efectivo (sin el ahorro).</p>
+    <p class="hint">Suma lo que queda del presupuesto en esta quincena (hoy + los días que faltan) y lo gastado con tarjeta que aún no pagas (esa plata sigue en tu cuenta), y resta lo que prestaste del presupuesto y los gastos "del ahorro" que pagaste con la cuenta normal y aún no te has repuesto. Compara con lo que tienes en Bancolombia + Nequi + efectivo (sin el ahorro).</p>
     <label id="cTomorrowLabel">Presupuesto de mañana</label>
     <div class="amountbox glass small"><span class="cur">$</span><input id="cBudgetTomorrow" type="text" inputmode="numeric" placeholder="0"></div>
     <p class="hint" id="cTomorrowHint"></p>
@@ -408,8 +408,8 @@
     <label>Ubicación</label>
     <div class="loc glass" id="dLoc"><span>Sin ubicación</span></div>
     <label>Ahorro</label>
-    <label class="toggle glass"><span>Salió del ahorro (no cuenta en el día)</span><input type="checkbox" id="dAhorro"></label>
-    <label class="toggle glass" id="dRepRow"><span>Ya lo repuse al ahorro</span><input type="checkbox" id="dRepuesto"></label>
+    <label class="toggle glass"><span>Del ahorro (no cuenta en el día; lo repones sacándolo del ahorro)</span><input type="checkbox" id="dAhorro"></label>
+    <label class="toggle glass" id="dRepRow"><span>Ya lo repuse (lo saqué del ahorro)</span><input type="checkbox" id="dRepuesto"></label>
     <button class="btn glass primary" id="dSave">Guardar</button>
     <button class="btn glass danger" id="dDelete">Borrar este gasto</button>
     <button class="btn glass" id="dClose">Cerrar</button>
@@ -500,7 +500,7 @@
     <label>Ahorro</label>
     <div class="kv glass">
       <div><span>Del ahorro</span><b id="qAhorro">$0</b><small>no cuenta en el día</small></div>
-      <div><span>Por reponer</span><b id="qRep">$0</b><small>pendiente de devolver</small></div>
+      <div><span>Por reponer</span><b id="qRep">$0</b><small>pendiente de sacar del ahorro</small></div>
     </div>
 
     <label>Tarjetas de crédito · para pagar del presupuesto · toca una para ver día por día</label>
@@ -847,7 +847,9 @@
     const cards = creditMethods().map(m => [m, cardPending(m).sum]).filter(x => x[1] > 0);
     const cardSum = cards.reduce((s,x)=>s+x[1],0);
     const loans = debtsPresu(), loanSum = loans.reduce((s,d)=>s+d.amount,0);
-    return { leftToday, fut, nFut, cards, cardSum, loans, loanSum, total: leftToday + fut + cardSum - loanSum, qb };
+    const onUnpaidCard = e => { const m = methods.find(x=>x.id===e.method); if(!m || !m.credit) return false; const lp = lastCardPay(m.id); return !lp || e.ts > lp.ts; };
+    const reps = entries.filter(e => e.ahorro && !e.repuesto && !onUnpaidCard(e)), repSum = reps.reduce((s,e)=>s+e.amount,0);
+    return { leftToday, fut, nFut, cards, cardSum, loans, loanSum, reps, repSum, total: leftToday + fut + cardSum - loanSum - repSum, qb };
   }
   fmtInput($('#chHave'));
   function refreshDiff(){
@@ -884,6 +886,7 @@
     h += row('Días que faltan', c.fut, c.nFut ? c.nFut + ' día' + (c.nFut===1?'':'s') + ' · base de cada uno' : 'hoy es el último día');
     c.cards.forEach(([m,v]) => h += row(`<i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${m.color};margin-right:6px"></i>${esc(m.name)} sin pagar`, v, 'ya salió del presupuesto, sigue en tu cuenta'));
     c.loans.forEach(d => h += row(`Prestado a ${esc(d.who)}`, -d.amount, 'del presupuesto · ' + dayLabel(dayKey(d.ts),{day:'numeric', month:'short'})));
+    if(c.repSum) h += row('🐷 Por reponer del ahorro', -c.repSum, c.reps.length + ' gasto' + (c.reps.length===1?'':'s') + ' pagado' + (c.reps.length===1?'':'s') + ' con la cuenta normal, aún sin sacar del ahorro');
     $('#chList').innerHTML = h;
   }
 
@@ -995,8 +998,10 @@
   }
   $('#dSave').addEventListener('click', ()=>{
     const e = entries.find(x=>x.id===detailId);
-    if(e){ e.note = $('#dNote').value.trim(); e.ahorro = $('#dAhorro').checked; e.repuesto = e.ahorro && $('#dRepuesto').checked; if(!e.ahorro) delete e.repuesto; save(); render(); }
+    let justRep = false;
+    if(e){ const was = !!e.repuesto; e.note = $('#dNote').value.trim(); e.ahorro = $('#dAhorro').checked; e.repuesto = e.ahorro && $('#dRepuesto').checked; if(!e.ahorro) delete e.repuesto; justRep = !was && !!e.repuesto; save(); render(); }
     dmodal.classList.remove('open');
+    if(justRep) savForRep(e);
   });
   $('#dDelete').addEventListener('click', ()=>{
     if(!confirm('¿Borrar este gasto?')) return;
@@ -1055,10 +1060,10 @@
       const rl = $('#repList'); rl.innerHTML='';
       rep.forEach(e => {
         const r = document.createElement('div'); r.className='row';
-        r.innerHTML = `<input type="checkbox" class="chk" title="Ya lo repuse">
+        r.innerHTML = `<input type="checkbox" class="chk" title="Ya lo repuse (lo saqué del ahorro)">
           <div class="info"><b>${esc(e.methodName)}</b><small>${dayLabel(dayKey(e.ts),{weekday:'short', day:'numeric', month:'short'})}${e.note?' · '+esc(e.note):''}</small></div>
           <span class="amt">${fmt(e.amount)}</span>`;
-        r.querySelector('.chk').addEventListener('click', ev=>{ ev.stopPropagation(); e.repuesto = true; save(); toast('Repuesto ' + fmt(e.amount)); render(); });
+        r.querySelector('.chk').addEventListener('click', ev=>{ ev.stopPropagation(); e.repuesto = true; save(); render(); savForRep(e); });
         r.addEventListener('click', ()=>openDetail(e));
         rl.appendChild(r);
       });
@@ -1199,6 +1204,8 @@
   });
   $('#dbPaid').addEventListener('click', ()=>{ const d = debts.find(x=>x.id===debtId); dbmodal.classList.remove('open'); if(d){ d.paid = true; d.paidTs = Date.now(); saveDebts(); renderDebts(); if(d.ahorro) savForDebt(d); } });
   // deuda pagada que va o sale del ahorro: abre la ventana de ahorro ya llena para elegir la cuenta
+  // gasto del ahorro ya repuesto: abre la ventana de ahorro para registrar de qué cuenta salió
+  function savForRep(e){ openSav('out'); setMoney($('#svAmount'), e.amount); $('#svNote').value = 'Repuse: ' + (e.note || e.methodName); $('#svTitle').textContent = 'Repuesto · ¿de qué cuenta del ahorro sale?'; }
   function savForDebt(d){ openSav(d.type==='me' ? 'in' : 'out'); setMoney($('#svAmount'), d.amount); $('#svNote').value = d.type==='me' ? d.who + ' me pagó' : 'Le pagué a ' + d.who; $('#svTitle').textContent = d.type==='me' ? 'Pagada · ¿a qué cuenta entra?' : 'Pagada · ¿de qué cuenta sale?'; }
   $('#dbDelete').addEventListener('click', ()=>{ if(!confirm('¿Borrar esta deuda?')) return; debts = debts.filter(x=>x.id!==debtId); saveDebts(); renderDebts(); dbmodal.classList.remove('open'); });
   $('#dbClose').addEventListener('click', ()=>dbmodal.classList.remove('open'));
