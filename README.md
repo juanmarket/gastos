@@ -62,6 +62,8 @@ Sección **Deudas** en la pantalla principal, aparte del presupuesto diario: qui
 
 Cuando prestas, además de "del ahorro" puedes marcar **💵 ¿Lo prestaste del presupuesto diario?**: no cuenta como gasto (no baja el presupuesto del día), solo se resta en "¿Cuadra la plata?" hasta que te paguen. Las dos opciones son excluyentes.
 
+Antes de quedar pagada, toda deuda pregunta de dónde sale o a dónde entra la plata. Si **debes**: "Del ahorro" abre la ventana para elegir de qué cuenta sale, o "Del presupuesto diario" te pide el método y lo anota como gasto de hoy. Si **te deben**: "Al ahorro" elige a qué cuenta entra, o "A la cuenta normal" lo suma al presupuesto de hoy como ingreso (si lo habías prestado del presupuesto, solo vuelve y no suma nada). La deuda se marca pagada únicamente cuando respondes; si cierras la ventana sigue pendiente.
+
 ## Barra inferior
 
 Abajo hay una barra fija con **Inicio** (vuelve arriba), **Informes**, **Ahorro**, **Deudas** (bajan a la sección) y **Ajustes**. Cierra cualquier ventana abierta antes de ir.
