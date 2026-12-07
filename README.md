@@ -56,6 +56,8 @@ En la home, la línea **Tarjetas por pagar** muestra lo que llevas con cada tarj
 
 Sección **Ahorro** en la pantalla principal (y en la barra inferior): cuánto tienes ahorrado y en qué cuenta (Bancolombia, Nu, Rappi, Efectivo; "+ otra cuenta" para agregar más). Con **+ agregar** y **− quitar** registras movimientos con nota; tocar una cuenta muestra su historial (se puede borrar un movimiento, cambiar el nombre o quitar la cuenta). Arriba sale **Ahorrado** (lo que tienes), **+ me deben** y **− debo** (solo las deudas marcadas "del ahorro") y **Total con deudas** = ahorrado + me deben − debo. Es independiente del presupuesto diario y de "Del ahorro" en los gastos.
 
+Cada movimiento del ahorro pide el motivo ("¿De dónde viene?" al agregar, "¿Para qué lo sacas?" al quitar) y no se guarda sin él. En el historial de cada cuenta el motivo es el título de cada fila, con "Entró" o "Salió" y la fecha debajo.
+
 ## Deudas y préstamos
 
 Sección **Deudas** en la pantalla principal, aparte del presupuesto diario: quién, cuánto, si me deben o debo, y una nota. Cada deuda tiene la pregunta "¿Te lo deben del ahorro?" o "¿Lo vas a sacar del ahorro?": si la marcas, cuenta en los totales de Ahorro y, al marcarla pagada, se abre la ventana de ahorro ya llena para elegir en qué cuenta entra o de cuál sale. Arriba sale el total "me deben $X · debo $Y". El check marca pagada; "ver pagadas" muestra el historial. Tocar una la edita.

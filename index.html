@@ -439,8 +439,8 @@
     <div class="chips" id="svAccs"></div>
     <label>Cuánto</label>
     <div class="amountbox glass small"><span class="cur">$</span><input id="svAmount" type="text" inputmode="numeric" placeholder="0"></div>
-    <label>Nota</label>
-    <input class="note glass" id="svNote" type="text" placeholder="De la quincena, para el viaje…" autocomplete="off">
+    <label id="svNoteLbl">¿De dónde viene?</label>
+    <input class="note glass" id="svNote" type="text" placeholder="sobró de la quincena, venta, regalo…" autocomplete="off" enterkeyhint="done">
     <button class="btn glass primary" id="svSave">Guardar</button>
   </div>
 </div>
@@ -1137,7 +1137,7 @@
   }
   const savModal = $('#savModal'); let svType = 'in', svAcc = null;
   const svColor = () => { const m = methods.find(x => x.name.toLowerCase().startsWith((svAcc||'').toLowerCase())); return m ? m.color : '#4f8cff'; };
-  function setSvType(t){ svType = t; $('#svIn').classList.toggle('on', t==='in'); $('#svOut').classList.toggle('on', t==='out'); $('#svTitle').textContent = t==='in' ? 'Agregar al ahorro' : 'Quitar del ahorro'; }
+  function setSvType(t){ svType = t; $('#svIn').classList.toggle('on', t==='in'); $('#svOut').classList.toggle('on', t==='out'); $('#svTitle').textContent = t==='in' ? 'Agregar al ahorro' : 'Quitar del ahorro'; $('#svNoteLbl').textContent = t==='in' ? '¿De dónde viene?' : '¿Para qué lo sacas?'; $('#svNote').placeholder = t==='in' ? 'sobró de la quincena, venta, regalo…' : 'viaje, arreglo del carro, repuse un gasto…'; }
   $('#svIn').addEventListener('click', ()=>setSvType('in')); $('#svOut').addEventListener('click', ()=>setSvType('out'));
   function renderSvAccs(){ const c = $('#svAccs'); c.innerHTML = ''; sav.accounts.forEach(a => { const b = document.createElement('button'); b.className = 'glass' + (a.id===svAcc?' on':''); b.innerHTML = `<i style="background:${a.color}"></i>${esc(a.name)} <small>${fmt(accBal(a.id))}</small>`; b.addEventListener('click', ()=>{ svAcc = a.id; renderSvAccs(); }); c.appendChild(b); }); }
   let savAfter = null; // se ejecuta una vez tras guardar un movimiento (p. ej. marcar una deuda pagada)
@@ -1145,8 +1145,10 @@
   $('#savAdd').addEventListener('click', ev=>{ ev.preventDefault(); openSav('in'); });
   $('#savRemove').addEventListener('click', ev=>{ ev.preventDefault(); openSav('out'); });
   fmtInput($('#svAmount'));
+  $('#svNote').addEventListener('keydown', ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); $('#svSave').click(); } });
   $('#svSave').addEventListener('click', ()=>{
     const amt = Number(digits($('#svAmount').value)) || 0; if(!amt){ toast('Escribe un valor'); return; } if(!svAcc){ toast('Elige una cuenta'); return; }
+    if(!$('#svNote').value.trim()){ toast(svType==='in' ? 'Escribe de dónde viene' : 'Escribe para qué lo sacas'); $('#svNote').focus(); return; }
     sav.moves.unshift({id:'s'+Date.now(), ts:Date.now(), acc:svAcc, amount: svType==='in' ? amt : -amt, note:$('#svNote').value.trim()});
     saveSav(); renderSav(); savModal.classList.remove('open');
     const a = sav.accounts.find(x=>x.id===svAcc); toast((svType==='in' ? 'Ahorrado ' : 'Sacado ') + fmt(amt) + ' · ' + (a?a.name:'') + ' · total ' + fmt(savTotal()));
@@ -1163,7 +1165,7 @@
     const l = $('#saList'); l.innerHTML = '';
     if(!ms.length) l.innerHTML = '<div class="empty">Sin movimientos todavía</div>';
     ms.forEach(m => { const r = document.createElement('div'); r.className='row';
-      r.innerHTML = `<span class="dot" style="background:${m.amount>0?'var(--ok)':'var(--danger)'};color:${m.amount>0?'var(--ok)':'var(--danger)'}"></span><div class="info"><b>${m.amount>0?'Agregado':'Sacado'}</b><small>${dayLabel(dayKey(m.ts),{weekday:'short', day:'numeric', month:'short'})} · ${timeLabel(m.ts)}${m.note?' · '+esc(m.note):''}</small></div><span class="amt" style="color:${m.amount>0?'var(--ok)':'var(--danger)'}">${m.amount>0?'+':'-'}${fmt(Math.abs(m.amount))}</span><button class="del" title="Borrar">×</button>`;
+      r.innerHTML = `<span class="dot" style="background:${m.amount>0?'var(--ok)':'var(--danger)'};color:${m.amount>0?'var(--ok)':'var(--danger)'}"></span><div class="info"><b>${m.note?esc(m.note):(m.amount>0?'Agregado':'Sacado')}</b><small>${m.amount>0?'Entró':'Salió'} · ${dayLabel(dayKey(m.ts),{weekday:'short', day:'numeric', month:'short'})} · ${timeLabel(m.ts)}</small></div><span class="amt" style="color:${m.amount>0?'var(--ok)':'var(--danger)'}">${m.amount>0?'+':'-'}${fmt(Math.abs(m.amount))}</span><button class="del" title="Borrar">×</button>`;
       r.querySelector('.del').addEventListener('click', ()=>{ if(!confirm('¿Borrar este movimiento?')) return; sav.moves = sav.moves.filter(x=>x.id!==m.id); saveSav(); renderSav(); renderSavAcc(); });
       l.appendChild(r); });
   }
